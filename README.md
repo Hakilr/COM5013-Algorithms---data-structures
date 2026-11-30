@@ -8,6 +8,7 @@ You answer a flashcard, mark yourself right or wrong, and the app decides when t
 
 - Add, list, search and delete flashcards (topic, subtopic, question, answer, difficulty 1 to 3)
 - Prefix and keyword search (for example `mito` finds mitochondria cards)
+- "Did you mean...?" suggestions when a search finds nothing (for example `mitocondria` suggests `mitochondria`)
 - Five ways to sort the card list, including by question, topic, difficulty and wait time
 - Import cards from a CSV file (duplicates and bad rows are skipped and reported)
 - Spaced-repetition revision: a correct answer doubles the card's interval (up to 30 days); a wrong answer resets it to 60 seconds
@@ -23,6 +24,7 @@ You answer a flashcard, mark yourself right or wrong, and the app decides when t
 | Search by prefix or keyword | Trie | Cost depends on the prefix length, not on the number of cards |
 | "Which card is due next?" | Min-heap (priority queue) with lazy deletion | O(log n) scheduling |
 | Undo previous answer | Stack | O(1) push and pop, last in first out |
+| "Did you mean...?" suggestions | Dynamic programming (edit distance) | O(m × n) table; two rows kept at once, so O(n) memory |
 | Sorting the card list | Bubble, merge (used by the CLI), quick and counting sort | Compared in the benchmarks |
 
 Time-complexity results from the benchmarks are in the coursework report.
@@ -84,19 +86,20 @@ See `TESTING.md` for what each test file covers.
 ## Running the benchmarks
 
 ```
-python benchmarks/benchmark_sorts.py
-python benchmarks/benchmark_search.py
-python benchmarks/benchmark_scheduler.py
-python benchmarks/benchmark_deck.py
-python benchmarks/benchmark_optimisations.py
+python -m benchmarks.benchmark_sorts
+python -m benchmarks.benchmark_search
+python -m benchmarks.benchmark_scheduler
+python -m benchmarks.benchmark_deck
+python -m benchmarks.benchmark_optimisations
+python -m benchmarks.benchmark_spellcheck
 ```
 
-Add `--large` to the benchmark scripts that support it for bigger input sizes. Each script prints a table of timings (best of several runs).
+Add `--quick` for a fast check or `--large` for bigger input sizes (slow, uses a lot of memory). Each script prints its tables and saves them in `benchmarks/results/`.
 
 ## Project layout
 
 ```
-src/            core code (card, deck, storage, importer, trie index, heap, scheduler, sorter, undo stack, CLI)
+src/            core code (card, deck, storage, importer, trie index, heap, scheduler, sorter, undo stack, spellcheck, CLI)
 web/            Flask interface (app.py, templates/, static/)
 tests/          pytest tests
 benchmarks/     timing scripts
@@ -116,4 +119,4 @@ See `DESIGN.md` for the full reasoning.
 
 ## Author
 
- Hakil Rashid COM5013 Algorithms and Data Structures · Buckinghamshire New University
+Hakil Rashid COM5013 Algorithms and Data Structures · Buckinghamshire New University
